@@ -9,7 +9,11 @@ os.environ["SDL_VIDEODRIVER"] = "dummy"
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 from chromatophore_simulator.dynamics import DynamicController, DynamicDisplay
-from chromatophore_simulator.model import ChromatophoreField, Pigment, ResponseParameters
+from chromatophore_simulator.model import (
+    ChromatophoreField,
+    Pigment,
+    ResponseParameters,
+)
 from chromatophore_simulator.morphology import generate_layout
 from chromatophore_simulator.patterns import Pattern, generate_targets
 from chromatophore_simulator.reflection import (
@@ -35,14 +39,23 @@ def reference_results():
         for view in ANGLE_PRESETS
         for light in ANGLE_PRESETS
     ]
-    for rows, columns, seed in [(1, 1, 0), (3, 5, 314159), (7, 1, 2**32 - 1), (50, 50, 314159)]:
+    for rows, columns, seed in [
+        (1, 1, 0),
+        (3, 5, 314159),
+        (7, 1, 2**32 - 1),
+        (50, 50, 314159),
+    ]:
         results["layouts"].append(
             {
                 "rows": rows,
                 "columns": columns,
                 "seed": seed,
                 "timing": [
-                    [*profile.group_id, profile.expansion_scale, profile.contraction_scale]
+                    [
+                        *profile.group_id,
+                        profile.expansion_scale,
+                        profile.contraction_scale,
+                    ]
                     for profile in generate_response_profiles(
                         generate_layout(rows, columns, seed), seed
                     )

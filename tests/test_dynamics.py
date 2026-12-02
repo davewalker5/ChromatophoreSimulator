@@ -11,7 +11,9 @@ from chromatophore_simulator.patterns import Pattern
 
 @pytest.mark.parametrize("display", list(DynamicDisplay))
 @pytest.mark.parametrize("shape", [(1, 1), (1, 9), (9, 1), (7, 13)])
-def test_dynamic_targets_are_bounded(display: DynamicDisplay, shape: tuple[int, int]) -> None:
+def test_dynamic_targets_are_bounded(
+    display: DynamicDisplay, shape: tuple[int, int]
+) -> None:
     """All displays support small and rectangular fields.
 
     :param display: Signal under test.
@@ -166,5 +168,7 @@ def test_changing_mottle_respects_speed_delay_and_cell_continuity() -> None:
     old_targets = [cell.target_expansion for cell in cells]
     field.update(0.2)
     assert [cell.target_expansion for cell in cells] != old_targets
-    assert all(abs(cell.expansion - old) <= 0.05 + 1e-9 for cell, old in zip(cells, before))
+    assert all(
+        abs(cell.expansion - old) <= 0.05 + 1e-9 for cell, old in zip(cells, before)
+    )
     assert field.cells is cells

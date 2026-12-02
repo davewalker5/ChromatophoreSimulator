@@ -30,6 +30,7 @@ def _quadrant_area(x: float, y: float, radius: float) -> float:
     sign = -1 if (x < 0) != (y < 0) else 1
     if width * width + height * height <= radius * radius:
         return sign * width * height
+
     transition = sqrt(max(0.0, radius * radius - height * height))
 
     # Beyond transition, the circular arc rather than rectangle height bounds area.
@@ -54,14 +55,24 @@ def circle_rectangle_area(
     left, top, right, bottom = bounds
     if not all(isfinite(value) for value in (x, y, radius, *bounds)):
         raise ValueError("Coverage coordinates must be finite")
+
     if radius < 0 or right < left or bottom < top:
         raise ValueError("Radius and rectangle dimensions must be non-negative")
+
     if radius == 0 or right <= x - radius or left >= x + radius:
         return 0.0
+
     if bottom <= y - radius or top >= y + radius:
         return 0.0
-    if left <= x - radius and right >= x + radius and top <= y - radius and bottom >= y + radius:
+
+    if (
+        left <= x - radius
+        and right >= x + radius
+        and top <= y - radius
+        and bottom >= y + radius
+    ):
         return pi * radius * radius
+
     area = (
         _quadrant_area(right - x, bottom - y, radius)
         - _quadrant_area(left - x, bottom - y, radius)

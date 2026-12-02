@@ -38,7 +38,9 @@ def test_pigments_filter_backing_light_by_colour() -> None:
     dark = _pigment_reflections((0.0, 0.0, 0.0))
     bright = _pigment_reflections((1.0, 1.0, 1.0))
     differences = {
-        pigment: tuple(light - shade for light, shade in zip(bright[pigment], dark[pigment]))
+        pigment: tuple(
+            light - shade for light, shade in zip(bright[pigment], dark[pigment])
+        )
         for pigment in Pigment
     }
     yellow = differences[Pigment.YELLOW]
@@ -62,7 +64,9 @@ def test_skin_density_calibration_is_fixed_and_preserves_reference_area() -> Non
     gain = _skin_coverage_gain(field)
     assert gain > 1
     maximum_area = sum(organ.radius_ratio**2 for organ in field.geometry)
-    assert gain * maximum_area == pytest.approx(len(field.cells) * SKIN_REFERENCE_RADIUS_RATIO**2)
+    assert gain * maximum_area == pytest.approx(
+        len(field.cells) * SKIN_REFERENCE_RADIUS_RATIO**2
+    )
     field.set_expansion(1)
     field.update(4)
     assert _skin_coverage_gain(field) == gain
@@ -83,6 +87,7 @@ def test_skin_density_calibration_leaves_regular_reference_unchanged() -> None:
 
     field = ChromatophoreField(3, 5)
     field.geometry = tuple(
-        replace(organ, radius_ratio=SKIN_REFERENCE_RADIUS_RATIO) for organ in field.geometry
+        replace(organ, radius_ratio=SKIN_REFERENCE_RADIUS_RATIO)
+        for organ in field.geometry
     )
     assert _skin_coverage_gain(field) == pytest.approx(1)

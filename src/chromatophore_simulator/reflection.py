@@ -91,7 +91,9 @@ class ReflectionSettings:
             or abs(angle) > MAXIMUM_ANGLE_DEGREES
             for angle in (self.view_angle, self.light_angle)
         ):
-            raise ValueError("Reflection angles must be finite and between -60 and 60 degrees")
+            raise ValueError(
+                "Reflection angles must be finite and between -60 and 60 degrees"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,13 +127,17 @@ def _wavelength_colour(wavelength: float) -> tuple[float, ...]:
     # Adjacent anchors define colour segments. Because wavelengths are ordered
     # and the lower endpoint was handled above, the first matching upper bound
     # identifies the segment containing this wavelength.
-    for (lower, colour_a), (upper, colour_b) in zip(WAVELENGTH_COLOURS, WAVELENGTH_COLOURS[1:]):
+    for (lower, colour_a), (upper, colour_b) in zip(
+        WAVELENGTH_COLOURS, WAVELENGTH_COLOURS[1:]
+    ):
         if wavelength <= upper:
             # A fraction of 0 selects colour_a, 1 selects colour_b, and values
             # between them blend each channel by the same proportion. Keep the
             # fractional channels until the renderer forms its final mixture.
             fraction = (wavelength - lower) / (upper - lower)
-            return tuple(a + fraction * (b - a) for a, b in zip(colour_a, colour_b, strict=True))
+            return tuple(
+                a + fraction * (b - a) for a, b in zip(colour_a, colour_b, strict=True)
+            )
 
     # No segment matched, so the wavelength exceeds the longest anchor. Hold
     # that endpoint colour instead of extrapolating beyond the reference palette.
@@ -178,7 +184,9 @@ def reflection_responses(
     # separation shortens the wavelength. Clamp the radicand to protect sqrt
     # from negative values; the supported angles and current indices keep it positive.
     index_ratio = WATER_REFRACTIVE_INDEX / EFFECTIVE_REFRACTIVE_INDEX
-    wavelength = NORMAL_PEAK_WAVELENGTH_NM * sqrt(max(0.0, 1 - (index_ratio * sin(incidence)) ** 2))
+    wavelength = NORMAL_PEAK_WAVELENGTH_NM * sqrt(
+        max(0.0, 1 - (index_ratio * sin(incidence)) ** 2)
+    )
     colour = _wavelength_colour(wavelength)
 
     # The colour ramp clamps at its shortest wavelength rather than becoming
@@ -188,7 +196,8 @@ def reflection_responses(
         0.0,
         min(
             1.0,
-            (wavelength - VISIBLE_FADE_START_NM) / (VISIBLE_FADE_END_NM - VISIBLE_FADE_START_NM),
+            (wavelength - VISIBLE_FADE_START_NM)
+            / (VISIBLE_FADE_END_NM - VISIBLE_FADE_START_NM),
         ),
     )
 
@@ -208,14 +217,17 @@ def reflection_responses(
         # Evaluate the same lobe at the zero-angle pose. Dividing by this value
         # makes every region share the renderer's reference strength, despite
         # their different preferred normals. The residual keeps this divisor positive.
-        reference = DIFFUSE_REFLECTION_FRACTION + (1 - DIFFUSE_REFLECTION_FRACTION) * exp(
-            -0.5 * (normal / REFLECTOR_SPREAD_DEGREES) ** 2
-        )
+        reference = DIFFUSE_REFLECTION_FRACTION + (
+            1 - DIFFUSE_REFLECTION_FRACTION
+        ) * exp(-0.5 * (normal / REFLECTOR_SPREAD_DEGREES) ** 2)
 
         # All regions share the peak colour in this planar approximation; their
         # orientations affect strength. The renderer later bounds the mixture
         # with the backing, before overlying pigments attenuate and filter it.
-        responses.append(AngularReflection(colour, lobe / reference * illumination * visible))
+        responses.append(
+            AngularReflection(colour, lobe / reference * illumination * visible)
+        )
+
     return tuple(responses)
 
 

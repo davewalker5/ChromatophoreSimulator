@@ -13,7 +13,10 @@ from types import MappingProxyType
 
 import pygame
 
-from chromatophore_simulator.chromatophore_renderer import MINIMUM_RADIUS, PIGMENT_COLOURS
+from chromatophore_simulator.chromatophore_renderer import (
+    MINIMUM_RADIUS,
+    PIGMENT_COLOURS,
+)
 from chromatophore_simulator.coverage import circle_rectangle_area
 from chromatophore_simulator.model import ChromatophoreField, Pigment
 from chromatophore_simulator.reflection import (
@@ -33,7 +36,8 @@ IRIDOPHORE_COLOUR = REFERENCE_REFLECTION_COLOUR
 IRIDOPHORE_STRENGTH = 0.14
 IRIDOPHORE_REGION_RADIUS = 0.24
 IRIDOPHORE_PATCHES = tuple(
-    (x, y, IRIDOPHORE_REGION_RADIUS, IRIDOPHORE_REGION_RADIUS) for x, y in REFLECTOR_CENTRES
+    (x, y, IRIDOPHORE_REGION_RADIUS, IRIDOPHORE_REGION_RADIUS)
+    for x, y in REFLECTOR_CENTRES
 )
 
 # Effective round-trip transmission per linear RGB channel, in [0, 1]. These
@@ -56,10 +60,16 @@ SRGB_OFFSET = 0.055
 SRGB_SCALE = 1.055
 SRGB_EXPONENT = 2.4
 
-SKIN_SAMPLE_SPAN = 4  # Integrate four logical spacings per sample, including partial edges.
+SKIN_SAMPLE_SPAN = (
+    4  # Integrate four logical spacings per sample, including partial edges.
+)
 SKIN_CONTRAST = 2.0  # Display coverage boost, applied after fixed layout calibration.
-SKIN_REFERENCE_RADIUS_RATIO = 0.45  # Preserve the pre-morphology layout's pigment density.
-SKIN_SHARPNESS = 0.75  # Gentle edge definition without the former strong colour overshoot.
+SKIN_REFERENCE_RADIUS_RATIO = (
+    0.45  # Preserve the pre-morphology layout's pigment density.
+)
+SKIN_SHARPNESS = (
+    0.75  # Gentle edge definition without the former strong colour overshoot.
+)
 
 
 def iridophore_base(
@@ -81,6 +91,7 @@ def iridophore_base(
     """
     if not all(isfinite(value) and 0 <= value <= 1 for value in (x, y)):
         raise ValueError("Skin coordinates must be finite and between 0 and 1")
+
     if len(angular_responses) != len(IRIDOPHORE_PATCHES):
         raise ValueError("Angular response count must match iridophore patches")
 
@@ -100,7 +111,9 @@ def iridophore_base(
     # Blend each region's bounded colour contribution, rather than selecting a
     # winner: nearby orientations then transition smoothly as the angles change.
     amounts = tuple(
-        weight / total_weight * max(0.0, min(1.0, IRIDOPHORE_STRENGTH * response.strength))
+        weight
+        / total_weight
+        * max(0.0, min(1.0, IRIDOPHORE_STRENGTH * response.strength))
         for weight, response in zip(weights, angular_responses, strict=True)
     )
 
@@ -132,6 +145,7 @@ def _srgb_to_linear(channel: int) -> float:
     value = channel / SRGB_CHANNEL_MAXIMUM
     if value <= SRGB_LINEAR_THRESHOLD:
         return value / SRGB_LINEAR_SCALE
+
     return ((value + SRGB_OFFSET) / SRGB_SCALE) ** SRGB_EXPONENT
 
 
@@ -149,10 +163,13 @@ def _linear_to_srgb(value: float) -> int:
         encoded = value * SRGB_LINEAR_SCALE
     else:
         encoded = SRGB_SCALE * value ** (1 / SRGB_EXPONENT) - SRGB_OFFSET
+
     return round(encoded * SRGB_CHANNEL_MAXIMUM)
 
 
-def _pigment_reflections(backing: tuple[float, ...]) -> dict[Pigment, tuple[float, ...]]:
+def _pigment_reflections(
+    backing: tuple[float, ...],
+) -> dict[Pigment, tuple[float, ...]]:
     """Filter backing light through each pigment without changing model state.
 
     The convex mixture bounds outgoing energy by the supplied backing and pigment
@@ -170,7 +187,10 @@ def _pigment_reflections(backing: tuple[float, ...]) -> dict[Pigment, tuple[floa
         pigment: tuple(
             _srgb_to_linear(colour) * (1 - transmission) + light * transmission
             for colour, light, transmission in zip(
-                PIGMENT_COLOURS[pigment], backing, PIGMENT_TRANSMISSION[pigment], strict=True
+                PIGMENT_COLOURS[pigment],
+                backing,
+                PIGMENT_TRANSMISSION[pigment],
+                strict=True,
             )
         )
         for pigment in Pigment
@@ -296,7 +316,10 @@ def draw_skin(
             for dy in range(-1, 2):
                 for dx in range(-1, 2):
                     neighbour = source.get_at(
-                        (max(0, min(width - 1, x + dx)), max(0, min(height - 1, y + dy)))
+                        (
+                            max(0, min(width - 1, x + dx)),
+                            max(0, min(height - 1, y + dy)),
+                        )
                     )
                     for channel in range(3):
                         totals[channel] += neighbour[channel]
@@ -307,7 +330,9 @@ def draw_skin(
             samples.set_at(
                 (x, y),
                 tuple(
-                    max(0, min(255, round(value + SKIN_SHARPNESS * (value - total / 9))))
+                    max(
+                        0, min(255, round(value + SKIN_SHARPNESS * (value - total / 9)))
+                    )
                     for value, total in zip(colour[:3], totals, strict=True)
                 ),
             )
@@ -345,9 +370,14 @@ def sample_pigment_areas(
             # Cap it for small organs, then interpolate radius using current
             # expansion; targets are not used to predict future coverage.
             minimum_radius = min(MINIMUM_RADIUS / spacing, organ.radius_ratio)
-            radius = minimum_radius + cell.expansion * (organ.radius_ratio - minimum_radius)
+            radius = minimum_radius + cell.expansion * (
+                organ.radius_ratio - minimum_radius
+            )
 
             # Add only the part of this disc inside the sample. Group by pigment
             # so the later light mixture can use each pigment's own transmission.
-            areas[cell.pigment] += circle_rectangle_area(organ.x, organ.y, radius, bounds)
+            areas[cell.pigment] += circle_rectangle_area(
+                organ.x, organ.y, radius, bounds
+            )
+
     return areas

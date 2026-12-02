@@ -6,7 +6,11 @@ from math import exp, isfinite
 from random import Random
 from types import MappingProxyType
 
-from chromatophore_simulator.dynamics import DYNAMIC_STEP, DynamicController, DynamicDisplay
+from chromatophore_simulator.dynamics import (
+    DYNAMIC_STEP,
+    DynamicController,
+    DynamicDisplay,
+)
 from chromatophore_simulator.morphology import DEFAULT_LAYOUT_SEED, generate_layout
 from chromatophore_simulator.patterns import Pattern, generate_targets
 from chromatophore_simulator.timing import (
@@ -63,6 +67,7 @@ class ResponseParameters:
         for rate in (self.expansion_rate, self.contraction_rate):
             if not isfinite(rate) or rate <= 0:
                 raise ValueError("Response rates must be finite and greater than zero")
+
         _validate_time(self.response_delay)
 
 
@@ -110,6 +115,7 @@ class Chromatophore:
         _validate_time(response_delay)
         if expansion == self.target_expansion:
             return
+
         self.target_expansion = expansion
         self._delay_remaining = response_delay if expansion != self.expansion else 0.0
 
@@ -132,8 +138,14 @@ class Chromatophore:
         :raises ValueError: If elapsed time, scale or timing mode is invalid.
         """
         _validate_time(elapsed_seconds)
-        if not isfinite(rate_scale) or rate_scale <= 0 or type(natural_timing) is not bool:
-            raise ValueError("Rate scale must be positive and timing mode must be boolean")
+        if (
+            not isfinite(rate_scale)
+            or rate_scale <= 0
+            or type(natural_timing) is not bool
+        ):
+            raise ValueError(
+                "Rate scale must be positive and timing mode must be boolean"
+            )
 
         # Consume the waiting portion first, without letting the countdown go negative.
         # If the delay expires partway through this update, only the leftover time
@@ -153,6 +165,7 @@ class Chromatophore:
         if natural_timing:
             if moving_seconds <= 0:
                 return
+
             remaining = difference * exp(
                 -rate * rate_scale * NATURAL_SETTLING_FACTOR * moving_seconds
             )
@@ -162,6 +175,7 @@ class Chromatophore:
                 else self.target_expansion - remaining
             )
             return
+
         maximum_change = rate * rate_scale * moving_seconds
 
         # Snap to the target when the remaining distance fits within this step. This
@@ -196,6 +210,7 @@ class ChromatophoreField:
         """
         if any(type(size) is not int or size <= 0 for size in (rows, columns)):
             raise ValueError("Field dimensions must be positive integers")
+
         self.rows = rows
         self.columns = columns
         self.response = response
@@ -203,7 +218,8 @@ class ChromatophoreField:
         self.geometry = generate_layout(rows, columns, layout_seed)
         pigments = tuple(Pigment)
         self.cells = tuple(
-            Chromatophore(pigment=pigments[organ.pigment_index]) for organ in self.geometry
+            Chromatophore(pigment=pigments[organ.pigment_index])
+            for organ in self.geometry
         )
         self.response_profiles = generate_response_profiles(self.geometry, layout_seed)
         self._natural_timing = False
@@ -228,6 +244,7 @@ class ChromatophoreField:
         """
         if type(enabled) is not bool:
             raise ValueError("Natural timing must be boolean")
+
         self._natural_timing = enabled
 
     def _advance_cells(self, elapsed_seconds: float) -> None:
@@ -243,6 +260,7 @@ class ChromatophoreField:
                     if cell.target_expansion > cell.expansion
                     else profile.contraction_scale
                 )
+
             cell.update(elapsed_seconds, self.response, scale, self._natural_timing)
 
     @property
@@ -263,14 +281,17 @@ class ChromatophoreField:
         """
         if not isinstance(pigment, Pigment):
             raise ValueError("Pigment must be a member of Pigment")
+
         _validate_expansion(level)
         if level == self._pigment_levels[pigment]:
             return
+
         self._pigment_levels[pigment] = level
         if self.dynamic is None:
             for cell, source in zip(self.cells, self._source_targets, strict=True):
                 if cell.pigment is pigment:
                     cell.set_target(source * level, self.response.response_delay)
+
             if self.target_description == "Held":
                 self.target_description = "Pigment mix"
 
@@ -279,7 +300,9 @@ class ChromatophoreField:
         for pigment in Pigment:
             self.set_pigment_level(pigment, 1.0)
 
-    def start_dynamic(self, display: DynamicDisplay, random_source: Random | None = None) -> None:
+    def start_dynamic(
+        self, display: DynamicDisplay, random_source: Random | None = None
+    ) -> None:
         """Start a display from its initial phase without changing current sizes.
 
         :param display: Animated display to select or restart.
@@ -297,6 +320,7 @@ class ChromatophoreField:
         self._dynamic_remainder = 0.0
         for cell in self.cells:
             cell.set_target(cell.expansion, 0.0)
+
         self._source_targets = tuple(cell.expansion for cell in self.cells)
         self.target_description = "Held"
 
@@ -311,14 +335,18 @@ class ChromatophoreField:
         """
         if len(targets) != len(self.cells):
             raise ValueError("Target count must match the number of cells")
+
         for target in targets:
             _validate_expansion(target)
+
         self.dynamic = None
         self._source_targets = tuple(targets)
         for cell, target in zip(self.cells, self._source_targets, strict=True):
             cell.set_target(
-                target * self._pigment_levels[cell.pigment], self.response.response_delay
+                target * self._pigment_levels[cell.pigment],
+                self.response.response_delay,
             )
+
         self.target_description = "Custom"
 
     def apply_pattern(self, pattern: Pattern, random_source: Random) -> None:
@@ -328,7 +356,9 @@ class ChromatophoreField:
         :param random_source: Caller-owned random generator for mottle.
         :raises ValueError: If the pattern is invalid.
         """
-        self.set_targets(generate_targets(pattern, self.rows, self.columns, random_source))
+        self.set_targets(
+            generate_targets(pattern, self.rows, self.columns, random_source)
+        )
         self.target_description = pattern.value
 
     def set_expansion(self, expansion: float) -> None:
@@ -361,12 +391,21 @@ class ChromatophoreField:
             # across frame rates; retain the fractional remainder for the next frame.
             self._dynamic_remainder += elapsed_seconds
             steps = int((self._dynamic_remainder + 1e-12) / DYNAMIC_STEP)
-            self._dynamic_remainder = max(0.0, self._dynamic_remainder - steps * DYNAMIC_STEP)
+            self._dynamic_remainder = max(
+                0.0, self._dynamic_remainder - steps * DYNAMIC_STEP
+            )
             for _ in range(steps):
-                targets = self.dynamic.advance(DYNAMIC_STEP, self.response.response_delay)
+                targets = self.dynamic.advance(
+                    DYNAMIC_STEP, self.response.response_delay
+                )
                 if targets is not None:
                     for cell, target in zip(self.cells, targets, strict=True):
-                        cell.set_target(target * self._pigment_levels[cell.pigment], 0.0)
+                        cell.set_target(
+                            target * self._pigment_levels[cell.pigment], 0.0
+                        )
+
                 self._advance_cells(DYNAMIC_STEP)
+
             return
+
         self._advance_cells(elapsed_seconds)

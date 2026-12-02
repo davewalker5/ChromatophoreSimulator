@@ -43,7 +43,6 @@ def test_invalid_angles_are_rejected(angle: float) -> None:
 
 def test_reference_response_is_restrained_and_covers_the_skin() -> None:
     """The distributed reference is uniform, bounded and weaker than old patch peaks."""
-
     responses = reflection_responses()
     assert all(response.colour == IRIDOPHORE_COLOUR for response in responses)
     assert all(response.strength == pytest.approx(1) for response in responses)
@@ -63,7 +62,9 @@ def test_angular_responses_are_bounded_fixed_and_smooth() -> None:
             responses = reflection_responses(settings)
             assert responses == reflection_responses(settings)
             assert all(0 <= response.strength <= 2.9 for response in responses)
-            assert all(0 <= value <= 255 for response in responses for value in response.colour)
+            assert all(
+                0 <= value <= 255 for response in responses for value in response.colour
+            )
     settings = ReflectionSettings()
     with pytest.raises(FrozenInstanceError):
         settings.view_angle = 30
@@ -73,7 +74,9 @@ def test_angular_responses_are_bounded_fixed_and_smooth() -> None:
     )
     for first, second in zip(before, after, strict=True):
         assert abs(first.strength - second.strength) < 0.001
-        assert all(abs(a - b) < 0.01 for a, b in zip(first.colour, second.colour, strict=True))
+        assert all(
+            abs(a - b) < 0.01 for a, b in zip(first.colour, second.colour, strict=True)
+        )
 
 
 def test_directional_contrast_is_visible_for_both_angle_controls() -> None:
@@ -98,7 +101,10 @@ def test_tilting_blue_shifts_and_selects_different_patch_orientations() -> None:
     """Oblique reflection shifts towards blue and follows preferred patch normals."""
     front = reflection_responses()
     tilted = reflection_responses(ReflectionSettings(60, 0))
-    assert tilted[1].colour[2] / tilted[1].colour[1] > front[1].colour[2] / front[1].colour[1]
+    assert (
+        tilted[1].colour[2] / tilted[1].colour[1]
+        > front[1].colour[2] / front[1].colour[1]
+    )
     assert tilted[24].strength < front[24].strength
     right = reflection_responses(ReflectionSettings(30, 0))
     left = reflection_responses(ReflectionSettings(-30, 0))
@@ -154,41 +160,59 @@ def test_angle_controls_change_only_presentation(
             (ReflectionAction.VIEW, pygame.K_a),
             (ReflectionAction.LIGHT, pygame.K_i),
         ):
-            button = next(button for button in view.reflection_buttons if button.command is command)
+            button = next(
+                button
+                for button in view.reflection_buttons
+                if button.command is command
+            )
             event = (
-                pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center)
+                pygame.event.Event(
+                    pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center
+                )
                 if use_mouse
                 else pygame.event.Event(pygame.KEYDOWN, key=key)
             )
             assert app.handle_event(event, field, view, source)
         assert view.reflection == ReflectionSettings(15, 15)
         view.draw(field, 60)
-        assert pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") == detailed
+        assert (
+            pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") == detailed
+        )
         view.mode = ViewMode.SKIN
         view.reflection = ReflectionSettings()
         view.draw(field, 60)
         normal = pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB")
         view.reflection = ReflectionSettings(45, 0)
         view.draw(field, 60)
-        assert pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") != normal
+        assert (
+            pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") != normal
+        )
         assert tuple(astuple(cell) for cell in field.cells) == before
         assert field.dynamic.phase_seconds == phase
         assert source.getstate() == random_state
         button = next(
-            button for button in view.reflection_buttons if button.command is ReflectionAction.RESET
+            button
+            for button in view.reflection_buttons
+            if button.command is ReflectionAction.RESET
         )
         reset = (
-            pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center)
+            pygame.event.Event(
+                pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center
+            )
             if use_mouse
             else pygame.event.Event(pygame.KEYDOWN, key=pygame.K_o)
         )
         app.handle_event(reset, field, view, source)
         assert view.reflection == ReflectionSettings()
         view.draw(field, 60)
-        assert pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") == normal
+        assert (
+            pygame.image.tobytes(view.surface.subsurface(FIELD_RECT), "RGB") == normal
+        )
         field.hold()
         held = tuple(astuple(cell) for cell in field.cells)
-        app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a), field, view, source)
+        app.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a), field, view, source
+        )
         field.update(1)
         assert tuple(astuple(cell) for cell in field.cells) == held
     finally:

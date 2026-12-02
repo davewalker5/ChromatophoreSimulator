@@ -29,7 +29,9 @@ def test_odd_width_field_has_balanced_shuffled_pigments() -> None:
     assert set(counts) == set(Pigment)
     assert max(counts.values()) - min(counts.values()) <= 1
     assert tuple(cell.pigment for cell in field.cells) != tuple(
-        ((Pigment.YELLOW, Pigment.RED), (Pigment.BROWN, Pigment.BLACK))[row % 2][column % 2]
+        ((Pigment.YELLOW, Pigment.RED), (Pigment.BROWN, Pigment.BLACK))[row % 2][
+            column % 2
+        ]
         for row in range(3)
         for column in range(3)
     )
@@ -45,7 +47,9 @@ def test_small_and_rectangular_fields(shape: tuple[int, int]) -> None:
     second = ChromatophoreField(*shape)
     assert len(first.cells) == shape[0] * shape[1]
     assert all(isinstance(cell.pigment, Pigment) for cell in first.cells)
-    assert [cell.pigment for cell in first.cells] == [cell.pigment for cell in second.cells]
+    assert [cell.pigment for cell in first.cells] == [
+        cell.pigment for cell in second.cells
+    ]
 
 
 def test_pigments_survive_all_target_commands() -> None:
@@ -76,11 +80,15 @@ def test_different_pigments_animate_independently() -> None:
     red.set_target(0.5, response_delay=0.25)
     brown.set_target(0.25)
     field.update(0.5)
-    assert [cell.expansion for cell in field.cells] == pytest.approx([0.5, 0.25, 0.25, 0.0])
+    assert [cell.expansion for cell in field.cells] == pytest.approx(
+        [0.5, 0.25, 0.25, 0.0]
+    )
     yellow.set_target(0.0)
     black.set_target(1.0)
     field.update(0.5)
-    assert [cell.expansion for cell in field.cells] == pytest.approx([0.25, 0.5, 0.25, 0.5])
+    assert [cell.expansion for cell in field.cells] == pytest.approx(
+        [0.25, 0.5, 0.25, 0.5]
+    )
 
 
 def test_individual_cell_defaults_to_brown() -> None:
