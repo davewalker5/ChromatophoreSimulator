@@ -4,7 +4,11 @@ from random import Random
 
 import pytest
 
-from chromatophore_simulator.model import Chromatophore, ChromatophoreField, ResponseParameters
+from chromatophore_simulator.model import (
+    Chromatophore,
+    ChromatophoreField,
+    ResponseParameters,
+)
 
 
 def test_default_field_has_independent_cells() -> None:
@@ -198,7 +202,9 @@ def test_randomise_obeys_delay() -> None:
     assert all(cell.expansion == cell.target_expansion for cell in field.cells)
 
 
-@pytest.mark.parametrize("name", ["expansion_rate", "contraction_rate", "response_delay"])
+@pytest.mark.parametrize(
+    "name", ["expansion_rate", "contraction_rate", "response_delay"]
+)
 @pytest.mark.parametrize("value", [-1.0, float("nan"), float("inf"), -float("inf")])
 def test_invalid_response_settings(name: str, value: float) -> None:
     """Reject invalid settings before they can enter the simulation.

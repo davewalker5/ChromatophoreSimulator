@@ -40,7 +40,9 @@ class _LayoutRandom:
 
     def random(self) -> float:
         """Return the next deterministic value in [0, 1)."""
-        self.state = (RANDOM_MULTIPLIER * self.state + RANDOM_INCREMENT) % RANDOM_MODULUS
+        self.state = (
+            RANDOM_MULTIPLIER * self.state + RANDOM_INCREMENT
+        ) % RANDOM_MODULUS
         return self.state / RANDOM_MODULUS
 
 
@@ -62,6 +64,7 @@ def generate_layout(
     """
     if any(type(size) is not int or size <= 0 for size in (rows, columns)):
         raise ValueError("Layout dimensions must be positive integers")
+
     if type(seed) is not int or not 0 <= seed < RANDOM_MODULUS:
         raise ValueError("Layout seed must be an unsigned 32-bit integer")
 
@@ -78,7 +81,8 @@ def generate_layout(
         (
             column + 0.5 + (2 * source.random() - 1) * POSITION_JITTER,
             row + 0.5 + (2 * source.random() - 1) * POSITION_JITTER,
-            MINIMUM_RADIUS_RATIO + source.random() * (MAXIMUM_RADIUS_RATIO - MINIMUM_RADIUS_RATIO),
+            MINIMUM_RADIUS_RATIO
+            + source.random() * (MAXIMUM_RADIUS_RATIO - MINIMUM_RADIUS_RATIO),
         )
         for row in range(rows)
         for column in range(columns)
@@ -109,12 +113,17 @@ def generate_layout(
                 neighbour = neighbour_row * columns + neighbour_column
                 if neighbour == index:
                     continue
+
                 other_x, other_y, _ = centres[neighbour]
 
                 # Each organ gets at most half the centre-to-centre distance,
                 # reduced by a clearance factor. Both sides apply this bound,
                 # so their radii sum to less than their separation regardless
                 # of processing order or their independently desired sizes.
-                radius = min(radius, NEIGHBOUR_CLEARANCE * hypot(x - other_x, y - other_y) / 2)
+                radius = min(
+                    radius, NEIGHBOUR_CLEARANCE * hypot(x - other_x, y - other_y) / 2
+                )
+
         geometry.append(OrganGeometry(x, y, radius, pigments[index]))
+
     return tuple(geometry)

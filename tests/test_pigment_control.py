@@ -6,7 +6,11 @@ from random import Random
 import pytest
 
 from chromatophore_simulator.dynamics import DynamicDisplay
-from chromatophore_simulator.model import ChromatophoreField, Pigment, ResponseParameters
+from chromatophore_simulator.model import (
+    ChromatophoreField,
+    Pigment,
+    ResponseParameters,
+)
 from chromatophore_simulator.patterns import Pattern
 
 
@@ -74,9 +78,17 @@ def test_levels_persist_across_commands_and_reset_restores_pattern() -> None:
     field = ChromatophoreField(5, 7)
     field.set_pigment_level(Pigment.RED, 0)
     field.randomise(Random(1))
-    assert all(cell.target_expansion == 0 for cell in field.cells if cell.pigment is Pigment.RED)
+    assert all(
+        cell.target_expansion == 0
+        for cell in field.cells
+        if cell.pigment is Pigment.RED
+    )
     field.apply_pattern(Pattern.UNIFORM, Random(1))
-    assert all(cell.target_expansion == 0 for cell in field.cells if cell.pigment is Pigment.RED)
+    assert all(
+        cell.target_expansion == 0
+        for cell in field.cells
+        if cell.pigment is Pigment.RED
+    )
     field.reset_pigment_levels()
     assert all(cell.target_expansion == 0.5 for cell in field.cells)
 

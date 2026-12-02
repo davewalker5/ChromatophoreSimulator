@@ -10,7 +10,11 @@ import pytest
 
 from chromatophore_simulator import app
 from chromatophore_simulator.chromatophore_renderer import PIGMENT_COLOURS
-from chromatophore_simulator.model import ChromatophoreField, Pigment, ResponseParameters
+from chromatophore_simulator.model import (
+    ChromatophoreField,
+    Pigment,
+    ResponseParameters,
+)
 from chromatophore_simulator.patterns import Pattern, generate_targets
 from chromatophore_simulator.view import (
     FIELD_RECT,
@@ -65,7 +69,9 @@ def test_controls(view: FieldView, use_mouse: bool) -> None:
     for index, key in enumerate((pygame.K_e, pygame.K_c, pygame.K_r)):
         if use_mouse:
             event = pygame.event.Event(
-                pygame.MOUSEBUTTONDOWN, button=1, pos=view.buttons[index].rectangle.center
+                pygame.MOUSEBUTTONDOWN,
+                button=1,
+                pos=view.buttons[index].rectangle.center,
             )
         else:
             event = pygame.event.Event(pygame.KEYDOWN, key=key)
@@ -87,7 +93,9 @@ def test_unhandled_input_and_exit(view: FieldView) -> None:
     for event in (
         pygame.event.Event(pygame.KEYDOWN, key=pygame.K_z),
         pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(0, 0)),
-        pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=3, pos=view.buttons[0].rectangle.center),
+        pygame.event.Event(
+            pygame.MOUSEBUTTONDOWN, button=3, pos=view.buttons[0].rectangle.center
+        ),
     ):
         assert app.handle_event(event, field, view, Random(0))
     assert field.cells[0].target_expansion == 0.0
@@ -125,7 +133,9 @@ def test_response_controls(view: FieldView, use_mouse: bool) -> None:
     for index, key in enumerate((pygame.K_1, pygame.K_2, pygame.K_3), start=3):
         if use_mouse:
             event = pygame.event.Event(
-                pygame.MOUSEBUTTONDOWN, button=1, pos=view.buttons[index].rectangle.center
+                pygame.MOUSEBUTTONDOWN,
+                button=1,
+                pos=view.buttons[index].rectangle.center,
             )
         else:
             event = pygame.event.Event(pygame.KEYDOWN, key=key)
@@ -162,7 +172,9 @@ def test_pattern_controls(view: FieldView, use_mouse: bool) -> None:
                 pos=view.pattern_buttons[index].rectangle.center,
             )
         else:
-            event = pygame.event.Event(pygame.KEYDOWN, key=pygame.key.key_code(shortcut.lower()))
+            event = pygame.event.Event(
+                pygame.KEYDOWN, key=pygame.key.key_code(shortcut.lower())
+            )
         assert app.handle_event(event, field, view, Random(42))
         assert field.target_description == pattern.value
         assert tuple(cell.target_expansion for cell in field.cells) == generate_targets(
@@ -192,7 +204,10 @@ def test_renderer_uses_each_cells_pigment(view: FieldView) -> None:
         centre = (round(left + organ.x * spacing), round(top + organ.y * spacing))
         assert view.surface.get_at(centre)[:3] == PIGMENT_COLOURS[cell.pigment]
     assert (
-        tuple((cell.pigment, cell.expansion, cell.target_expansion) for cell in field.cells)
+        tuple(
+            (cell.pigment, cell.expansion, cell.target_expansion)
+            for cell in field.cells
+        )
         == original_state
     )
 
@@ -218,7 +233,9 @@ def test_switching_views_preserves_animation_and_randomness(
     assert view.mode is ViewMode.CHROMATOPHORES
     for mode in (ViewMode.SKIN, ViewMode.CHROMATOPHORES, ViewMode.SKIN):
         if use_mouse:
-            button = next(button for button in view.view_buttons if button.command is mode)
+            button = next(
+                button for button in view.view_buttons if button.command is mode
+            )
             event = pygame.event.Event(
                 pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center
             )
@@ -260,7 +277,9 @@ def test_skin_blends_pigments_and_is_reversible(view: FieldView) -> None:
     assert integrated != original
     # Suppress organ-scale edges without requiring washed-out broad colour contrast.
     skin_edges = [right - left for left, right in zip(skin_values, skin_values[1:])]
-    detailed_edges = [right - left for left, right in zip(detailed_values, detailed_values[1:])]
+    detailed_edges = [
+        right - left for left, right in zip(detailed_values, detailed_values[1:])
+    ]
     assert pvariance(skin_edges) < pvariance(detailed_edges) / 10
     # Repeated drawing must start from the original discs, rather than blur again.
     view.draw(field, 60.0)
@@ -284,15 +303,21 @@ def test_skin_draws_current_expansion_and_keeps_controls_live(
     rectangle = pygame.Rect(FIELD_RECT)
     view.draw(field, 60.0)
     contracted = pygame.image.tobytes(view.surface.subsurface(rectangle), "RGB")
-    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e), field, view, Random(0))
+    app.handle_event(
+        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e), field, view, Random(0)
+    )
     view.draw(field, 60.0)
     assert pygame.image.tobytes(view.surface.subsurface(rectangle), "RGB") == contracted
     field.update(1.0)
     view.draw(field, 60.0)
     assert pygame.image.tobytes(view.surface.subsurface(rectangle), "RGB") != contracted
-    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_m), field, view, Random(42))
+    app.handle_event(
+        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_m), field, view, Random(42)
+    )
     assert field.target_description == "Random mottle"
-    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_1), field, view, Random(42))
+    app.handle_event(
+        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_1), field, view, Random(42)
+    )
     assert field.response.expansion_rate == 2.0
     assert view.mode is ViewMode.SKIN
 
@@ -336,12 +361,16 @@ def test_uniform_skin_has_no_sampling_grid(
     # Disable intended spatial variations to isolate unwanted sampling artefacts.
     from chromatophore_simulator.morphology import OrganGeometry
 
-    monkeypatch.setattr("chromatophore_simulator.skin_renderer.IRIDOPHORE_STRENGTH", 0.0)
+    monkeypatch.setattr(
+        "chromatophore_simulator.skin_renderer.IRIDOPHORE_STRENGTH", 0.0
+    )
     field = ChromatophoreField()
     field.geometry = tuple(
         OrganGeometry(column + 0.5, row + 0.5, 0.45, index % 4)
         for index, (row, column) in enumerate(
-            (row, column) for row in range(field.rows) for column in range(field.columns)
+            (row, column)
+            for row in range(field.rows)
+            for column in range(field.columns)
         )
     )
     for index, cell in enumerate(field.cells):
@@ -358,7 +387,8 @@ def test_uniform_skin_has_no_sampling_grid(
     }
     for channel in range(3):
         assert (
-            max(colour[channel] for colour in colours) - min(colour[channel] for colour in colours)
+            max(colour[channel] for colour in colours)
+            - min(colour[channel] for colour in colours)
             <= 1
         )
 
@@ -376,15 +406,21 @@ def test_dynamic_controls(view: FieldView, use_mouse: bool) -> None:
     for index, (display, shortcut) in enumerate(DYNAMIC_SHORTCUTS):
         event = (
             pygame.event.Event(
-                pygame.MOUSEBUTTONDOWN, button=1, pos=view.dynamic_buttons[index].rectangle.center
+                pygame.MOUSEBUTTONDOWN,
+                button=1,
+                pos=view.dynamic_buttons[index].rectangle.center,
             )
             if use_mouse
-            else pygame.event.Event(pygame.KEYDOWN, key=pygame.key.key_code(shortcut.lower()))
+            else pygame.event.Event(
+                pygame.KEYDOWN, key=pygame.key.key_code(shortcut.lower())
+            )
         )
         assert app.handle_event(event, field, view, Random(0))
         assert field.dynamic.display is display
         controller = field.dynamic
-        app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_4), field, view, Random(0))
+        app.handle_event(
+            pygame.event.Event(pygame.KEYDOWN, key=pygame.K_4), field, view, Random(0)
+        )
         assert controller.speed == 2
         app.handle_event(
             pygame.event.Event(pygame.KEYDOWN, key=pygame.K_TAB), field, view, Random(0)
@@ -392,7 +428,9 @@ def test_dynamic_controls(view: FieldView, use_mouse: bool) -> None:
         assert field.dynamic is controller
         field.update(0.1)
         view.draw(field, 60)
-    app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE), field, view, Random(0))
+    app.handle_event(
+        pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE), field, view, Random(0)
+    )
     assert field.dynamic is None
 
 
@@ -412,7 +450,9 @@ def test_pigment_controls_and_reset(view: FieldView, use_mouse: bool) -> None:
     commands = ((Pigment.YELLOW, pygame.K_5), (PigmentAction.RESET, pygame.K_0))
     for command, key in commands:
         if use_mouse:
-            button = next(button for button in view.pigment_buttons if button.command is command)
+            button = next(
+                button for button in view.pigment_buttons if button.command is command
+            )
             event = pygame.event.Event(
                 pygame.MOUSEBUTTONDOWN, button=1, pos=button.rectangle.center
             )
@@ -420,7 +460,9 @@ def test_pigment_controls_and_reset(view: FieldView, use_mouse: bool) -> None:
             event = pygame.event.Event(pygame.KEYDOWN, key=key)
         assert app.handle_event(event, field, view, Random(1))
         assert field.dynamic is controller
-        assert field.pigment_levels[Pigment.YELLOW] == (0 if command is Pigment.YELLOW else 1)
+        assert field.pigment_levels[Pigment.YELLOW] == (
+            0 if command is Pigment.YELLOW else 1
+        )
         assert all(
             field.pigment_levels[pigment] == 1
             for pigment in Pigment
@@ -448,12 +490,16 @@ def test_skin_density_calibration_restores_mottle_colour(
     view.mode = ViewMode.SKIN
     view.draw(field, 60)
     corrected = [
-        view.surface.get_at((x, y)).r for y in range(90, 620, 10) for x in range(115, 650, 10)
+        view.surface.get_at((x, y)).r
+        for y in range(90, 620, 10)
+        for x in range(115, 650, 10)
     ]
     monkeypatch.setattr(skin_module, "_skin_coverage_gain", lambda field: 1.0)
     view.draw(field, 60)
     uncalibrated = [
-        view.surface.get_at((x, y)).r for y in range(90, 620, 10) for x in range(115, 650, 10)
+        view.surface.get_at((x, y)).r
+        for y in range(90, 620, 10)
+        for x in range(115, 650, 10)
     ]
     assert sum(corrected) / len(corrected) < sum(uncalibrated) / len(uncalibrated) - 8
     assert pvariance(corrected) > pvariance(uncalibrated) * 1.5
@@ -472,7 +518,9 @@ def test_timing_control_preserves_targets(view: FieldView, use_mouse: bool) -> N
     before = tuple(astuple(cell) for cell in field.cells)
     if use_mouse:
         event = pygame.event.Event(
-            pygame.MOUSEBUTTONDOWN, button=1, pos=view.timing_buttons[0].rectangle.center
+            pygame.MOUSEBUTTONDOWN,
+            button=1,
+            pos=view.timing_buttons[0].rectangle.center,
         )
     else:
         event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_9)

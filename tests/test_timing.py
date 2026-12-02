@@ -7,7 +7,11 @@ from random import Random
 import pytest
 
 from chromatophore_simulator.dynamics import DynamicDisplay
-from chromatophore_simulator.model import Chromatophore, ChromatophoreField, ResponseParameters
+from chromatophore_simulator.model import (
+    Chromatophore,
+    ChromatophoreField,
+    ResponseParameters,
+)
 from chromatophore_simulator.morphology import generate_layout
 from chromatophore_simulator.timing import generate_response_profiles
 
@@ -29,7 +33,9 @@ def test_natural_response_reference_delay_and_settling() -> None:
     assert cell.expansion == 0
 
 
-def test_natural_motion_is_partition_independent_and_reverses_without_overshoot() -> None:
+def test_natural_motion_is_partition_independent_and_reverses_without_overshoot() -> (
+    None
+):
     """Exact exponential integration preserves time partitioning and stable reversals."""
     whole, split = Chromatophore(), Chromatophore()
     for cell in (whole, split):
@@ -62,7 +68,9 @@ def test_profiles_share_local_variation_and_remain_fixed() -> None:
         scales = [profile.expansion_scale for profile in group]
         assert max(scales) / min(scales) <= 1.03 / 0.97 + 1e-12
         # The organ multiplier is shared by expansion/contraction; their ratio is group-specific.
-        ratios = [profile.expansion_scale / profile.contraction_scale for profile in group]
+        ratios = [
+            profile.expansion_scale / profile.contraction_scale for profile in group
+        ]
         assert max(ratios) == pytest.approx(min(ratios))
     assert len({round(profile.expansion_scale, 3) for profile in profiles}) > 100
 
@@ -136,9 +144,12 @@ def test_timing_profiles_reject_invalid_seeds(seed: int) -> None:
 
 
 @pytest.mark.parametrize(
-    "scale,enabled", [(0, True), (-1, True), (float("nan"), True), (float("inf"), True), (1, 1)]
+    "scale,enabled",
+    [(0, True), (-1, True), (float("nan"), True), (float("inf"), True), (1, 1)],
 )
-def test_invalid_kinetics_leave_cell_state_unchanged(scale: float, enabled: bool) -> None:
+def test_invalid_kinetics_leave_cell_state_unchanged(
+    scale: float, enabled: bool
+) -> None:
     """Validation occurs before consuming delay or changing expansion.
 
     :param scale: Possibly invalid local multiplier.

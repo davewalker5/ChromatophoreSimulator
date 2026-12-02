@@ -29,14 +29,22 @@ not advance animation, modify organ state or render the skin.
 from dataclasses import dataclass
 from math import isfinite
 
-from chromatophore_simulator.morphology import DEFAULT_LAYOUT_SEED, PIGMENT_COUNT, OrganGeometry
+from chromatophore_simulator.morphology import (
+    DEFAULT_LAYOUT_SEED,
+    PIGMENT_COUNT,
+    OrganGeometry,
+)
 
 TIMING_GROUP_SPAN = 3
 GROUP_RATE_VARIATION = 0.15
 ORGAN_RATE_VARIATION = 0.03
 NATURAL_REFERENCE_RATE = 4.0
-NATURAL_SETTLING_FACTOR = 4.605170185988092  # ln(100): 99% response in 1 / rate seconds.
-NATURAL_SETTLING_THRESHOLD = 0.0001  # Absolute expansion units; snap to an exact target.
+NATURAL_SETTLING_FACTOR = (
+    4.605170185988092  # ln(100): 99% response in 1 / rate seconds.
+)
+NATURAL_SETTLING_THRESHOLD = (
+    0.0001  # Absolute expansion units; snap to an exact target.
+)
 _RANDOM_MODULUS = 2**32
 _CONTRACTION_SALT = 0xA511E9B3
 _ORGAN_SALT = 0x63D83595
@@ -104,7 +112,10 @@ def generate_response_profiles(
         # Floor division assigns actual organ centres to fixed spatial squares,
         # rather than grouping by their row-major indices. Pigment is included
         # below so different pigment types in the same square stay independent.
-        group_x, group_y = int(organ.x // TIMING_GROUP_SPAN), int(organ.y // TIMING_GROUP_SPAN)
+        group_x, group_y = (
+            int(organ.x // TIMING_GROUP_SPAN),
+            int(organ.y // TIMING_GROUP_SPAN),
+        )
 
         # Mix the seed, square coordinates and pigment into a repeatable key.
         # Distinct multipliers separate the three components; the +1 offsets
@@ -120,13 +131,17 @@ def generate_response_profiles(
         # Map noise from [0, 1) to [-1, 1), then scale around a neutral value of 1.
         # The geometry index gives each organ a stable personal adjustment without
         # consuming random values from patterns or depending on iteration history.
-        individual = 1 + ORGAN_RATE_VARIATION * (2 * _noise(seed ^ index ^ _ORGAN_SALT) - 1)
+        individual = 1 + ORGAN_RATE_VARIATION * (
+            2 * _noise(seed ^ index ^ _ORGAN_SALT) - 1
+        )
 
         # Same-group organs share these larger adjustments. A separate contraction
         # key allows a group to expand quickly yet contract slowly, or vice versa,
         # instead of assigning one speed tendency to both directions.
         expansion = 1 + GROUP_RATE_VARIATION * (2 * _noise(key) - 1)
-        contraction = 1 + GROUP_RATE_VARIATION * (2 * _noise(key ^ _CONTRACTION_SALT) - 1)
+        contraction = 1 + GROUP_RATE_VARIATION * (
+            2 * _noise(key ^ _CONTRACTION_SALT) - 1
+        )
 
         # Multiplication preserves the group's tendency while adding slight organ
         # variation (combined scales span approximately 0.825 to 1.185). Store
@@ -138,4 +153,5 @@ def generate_response_profiles(
                 contraction * individual,
             )
         )
+
     return tuple(profiles)

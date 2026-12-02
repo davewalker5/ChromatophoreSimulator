@@ -39,8 +39,10 @@ def generate_targets(
     """
     if not isinstance(pattern, Pattern):
         raise ValueError("Pattern must be a member of Pattern")
+
     if any(type(size) is not int or size <= 0 for size in (rows, columns)):
         raise ValueError("Pattern dimensions must be positive integers")
+
     if pattern is Pattern.RANDOM_MOTTLE:
         return _mottle_targets(rows, columns, random_source)
 
@@ -57,7 +59,9 @@ def generate_targets(
                     # Integer division groups cells into BLOCK_SIZE-wide blocks. Adding
                     # the row and column block indices gives even/odd parity that flips
                     # across either boundary: even blocks expand (1.0), odd contract (0.0).
-                    expansion = float((row // BLOCK_SIZE + column // BLOCK_SIZE) % 2 == 0)
+                    expansion = float(
+                        (row // BLOCK_SIZE + column // BLOCK_SIZE) % 2 == 0
+                    )
                 case Pattern.HORIZONTAL_BANDS:
                     # Divide the row index by BLOCK_SIZE to identify its horizontal band.
                     # Even bands expand and odd bands contract; ignoring the column keeps
@@ -77,12 +81,17 @@ def generate_targets(
                     # Fade from the geometric centre towards zero at the corners.
                     # A single-cell field has no spatial extent and is fully expanded.
                     distance = hypot(row - centre_row, column - centre_column)
-                    expansion = 1.0 - distance / maximum_distance if maximum_distance else 1.0
+                    expansion = (
+                        1.0 - distance / maximum_distance if maximum_distance else 1.0
+                    )
             targets.append(expansion)
+
     return tuple(targets)
 
 
-def _mottle_targets(rows: int, columns: int, random_source: Random) -> tuple[float, ...]:
+def _mottle_targets(
+    rows: int, columns: int, random_source: Random
+) -> tuple[float, ...]:
     """Interpolate coarse random samples into continuous patches of expansion.
 
     :param rows: Validated field height in cells.
@@ -102,7 +111,10 @@ def _mottle_targets(rows: int, columns: int, random_source: Random) -> tuple[flo
 
     # Samples lie in [0, 1). The caller's generator makes the pattern reproducible
     # when seeded, while successive calls with that generator produce fresh mottles.
-    samples = [[random_source.random() for _ in range(sample_columns)] for _ in range(sample_rows)]
+    samples = [
+        [random_source.random() for _ in range(sample_columns)]
+        for _ in range(sample_rows)
+    ]
     targets = []
     for row in range(rows):
         # divmod identifies the upper sample row and the cell's offset below it.
@@ -131,4 +143,5 @@ def _mottle_targets(rows: int, columns: int, random_source: Random) -> tuple[flo
             # and changes continuously between them, giving smoothly varying patches.
             # Append targets only; the model later animates each cell towards its value.
             targets.append(upper * (1 - row_fraction) + lower * row_fraction)
+
     return tuple(targets)

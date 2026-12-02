@@ -7,7 +7,11 @@ from random import Random
 import pygame
 
 from chromatophore_simulator.dynamics import DynamicDisplay
-from chromatophore_simulator.model import ChromatophoreField, Pigment, ResponseParameters
+from chromatophore_simulator.model import (
+    ChromatophoreField,
+    Pigment,
+    ResponseParameters,
+)
 from chromatophore_simulator.patterns import Pattern
 from chromatophore_simulator.reflection import ANGLE_PRESETS, ReflectionSettings
 from chromatophore_simulator.timing import NATURAL_REFERENCE_RATE
@@ -61,27 +65,37 @@ def apply_command(
     if command is TimingAction.TOGGLE:
         field.set_natural_timing(not field.natural_timing)
         return
+
     if isinstance(command, Pigment):
         field.set_pigment_level(
             command, _next_preset(field.pigment_levels[command], PIGMENT_LEVEL_PRESETS)
         )
         return
+
     if command is PigmentAction.RESET:
         field.reset_pigment_levels()
         return
+
     if isinstance(command, DynamicDisplay):
         field.start_dynamic(command, random_source)
         return
+
     if command is DynamicAction.HOLD:
         field.hold()
         return
+
     if command is DynamicAction.SPEED:
         if field.dynamic is not None:
-            field.dynamic.speed = _next_preset(field.dynamic.speed, (0.5, 1.0, 2.0, 4.0))
+            field.dynamic.speed = _next_preset(
+                field.dynamic.speed, (0.5, 1.0, 2.0, 4.0)
+            )
+
         return
+
     if isinstance(command, Pattern):
         field.apply_pattern(command, random_source)
         return
+
     match command:
         case Command.EXPAND:
             field.set_expansion(1.0)
@@ -92,17 +106,23 @@ def apply_command(
         case Command.EXPANSION_RATE:
             field.response = replace(
                 field.response,
-                expansion_rate=_next_preset(field.response.expansion_rate, RATE_PRESETS),
+                expansion_rate=_next_preset(
+                    field.response.expansion_rate, RATE_PRESETS
+                ),
             )
         case Command.CONTRACTION_RATE:
             field.response = replace(
                 field.response,
-                contraction_rate=_next_preset(field.response.contraction_rate, RATE_PRESETS),
+                contraction_rate=_next_preset(
+                    field.response.contraction_rate, RATE_PRESETS
+                ),
             )
         case Command.RESPONSE_DELAY:
             field.response = replace(
                 field.response,
-                response_delay=_next_preset(field.response.response_delay, DELAY_PRESETS),
+                response_delay=_next_preset(
+                    field.response.response_delay, DELAY_PRESETS
+                ),
             )
 
 
@@ -123,12 +143,15 @@ def handle_event(
     command = None
     if event.type == pygame.QUIT:
         return False
+
     if event.type == pygame.KEYDOWN:
         if event.key == pygame.K_ESCAPE:
             return False
+
         if event.key == pygame.K_TAB:
             view.toggle_mode()
             return True
+
         command = {
             pygame.K_e: Command.EXPAND,
             pygame.K_c: Command.CONTRACT,
@@ -155,21 +178,27 @@ def handle_event(
             }.get(event.key)
     elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
         command = view.command_at(event.pos)
+
     if isinstance(command, ReflectionAction):
         # Optical controls belong to the view, so Hold, cell delays and phase are untouched.
-        view_angle, light_angle = view.reflection.view_angle, view.reflection.light_angle
+        view_angle, light_angle = (
+            view.reflection.view_angle,
+            view.reflection.light_angle,
+        )
         if command is ReflectionAction.VIEW:
             view_angle = _next_preset(view_angle, ANGLE_PRESETS)
         elif command is ReflectionAction.LIGHT:
             light_angle = _next_preset(light_angle, ANGLE_PRESETS)
         else:
             view_angle = light_angle = 0.0
+
         view.reflection = ReflectionSettings(view_angle, light_angle)
     elif isinstance(command, ViewMode):
         # Presentation belongs to the view; switching never reissues model targets.
         view.mode = command
     elif command is not None:
         apply_command(field, command, random_source)
+
     return True
 
 
@@ -182,7 +211,9 @@ def main() -> None:
 
         # Load the bundled icon through package resources so launching from another
         # working directory (or an installed package) still finds the same artwork.
-        icon_resource = files("chromatophore_simulator").joinpath("assets/cuttlefish.png")
+        icon_resource = files("chromatophore_simulator").joinpath(
+            "assets/cuttlefish.png"
+        )
         with icon_resource.open("rb") as icon_file:
             # Set before window creation; SDL also uses this for the macOS Dock.
             pygame.display.set_icon(pygame.image.load(icon_file, "cuttlefish.png"))
@@ -220,6 +251,7 @@ def main() -> None:
                 if not handle_event(event, field, view, random_source):
                     running = False
                     break
+
             if running:
                 # Advance the model, draw its resulting state, then present the finished
                 # frame. draw writes to the surface; flip makes that frame visible.

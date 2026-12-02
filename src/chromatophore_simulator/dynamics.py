@@ -67,7 +67,11 @@ class DynamicController:
     """Generate evolving targets using a simulation clock and optional signal lag."""
 
     def __init__(
-        self, display: DynamicDisplay, rows: int, columns: int, random_source: Random | None = None
+        self,
+        display: DynamicDisplay,
+        rows: int,
+        columns: int,
+        random_source: Random | None = None,
     ) -> None:
         """Prepare a display and its spatial coordinates.
 
@@ -79,6 +83,7 @@ class DynamicController:
         """
         if not isinstance(display, DynamicDisplay):
             raise ValueError("Display must be a member of DynamicDisplay")
+
         if any(type(size) is not int or size <= 0 for size in (rows, columns)):
             raise ValueError("Display dimensions must be positive integers")
 
@@ -164,6 +169,7 @@ class DynamicController:
                         # second visit: taking a longer route cannot reach it sooner.
                         arrivals[index] = arrival
                         queue.append((next_row, next_column))
+
         return tuple(arrivals)
 
     def advance(self, seconds: float, delay: float) -> tuple[float, ...] | None:
@@ -176,8 +182,10 @@ class DynamicController:
         """
         if not isfinite(seconds) or seconds < 0:
             raise ValueError("Seconds must be finite and non-negative")
+
         if not isfinite(delay) or delay < 0:
             raise ValueError("Delay must be finite and non-negative")
+
         if not isfinite(self.speed) or self.speed <= 0:
             raise ValueError("Speed must be finite and positive")
 
@@ -232,6 +240,7 @@ class DynamicController:
                     Pattern.RANDOM_MOTTLE, self.rows, self.columns, source
                 )
                 self._mottle_index = index
+
             return self._mottle_targets
 
         # Work out how far through the current repetition we are: zero means the
@@ -242,7 +251,10 @@ class DynamicController:
             # Ask every cell to expand for the first half of each flash, then contract
             # for the second half. These are target changes; the cells still take time
             # to move, so slow response rates produce a gentler flash.
-            return (float(phase_seconds % FLASH_PERIOD < FLASH_PERIOD / 2),) * len(self._positions)
+            return (float(phase_seconds % FLASH_PERIOD < FLASH_PERIOD / 2),) * len(
+                self._positions
+            )
+
         if self.display is DynamicDisplay.LOCAL_EXCITATION:
             local_time = phase_seconds % self._excitation_period
             # Ask a cell to expand once the spreading signal reaches it, and keep
@@ -279,5 +291,7 @@ class DynamicController:
                 # band occupies the previous one's position and the pattern repeats.
                 # Convert the wave's height into a target between contracted and expanded.
                 value = (1 + cos(2 * pi * (2 * x - phase))) / 2
+
             targets.append(value)
+
         return tuple(targets)

@@ -14,7 +14,9 @@ from chromatophore_simulator.skin_renderer import sample_pigment_areas
 
 
 @pytest.mark.parametrize("shape", [(1, 1), (1, 7), (7, 1), (3, 5), (50, 50)])
-def test_layout_is_reproducible_bounded_and_non_overlapping(shape: tuple[int, int]) -> None:
+def test_layout_is_reproducible_bounded_and_non_overlapping(
+    shape: tuple[int, int],
+) -> None:
     """Every expanded disc fits its patch and remains clear of every nearby disc.
 
     :param shape: Logical dimensions, including narrow and odd-sized fields.
@@ -28,7 +30,9 @@ def test_layout_is_reproducible_bounded_and_non_overlapping(shape: tuple[int, in
     assert max(counts.values()) - min(counts.values()) <= 1
     for index, organ in enumerate(layout):
         assert 0 < organ.radius_ratio <= MAXIMUM_RADIUS_RATIO
-        assert organ.radius_ratio <= min(organ.x, columns - organ.x, organ.y, rows - organ.y)
+        assert organ.radius_ratio <= min(
+            organ.x, columns - organ.x, organ.y, rows - organ.y
+        )
         row, column = divmod(index, columns)
         for nr in range(max(0, row - 2), min(rows, row + 3)):
             for nc in range(max(0, column - 2), min(columns, column + 3)):
@@ -62,7 +66,8 @@ def test_layout_varies_without_consuming_pattern_randomness() -> None:
 
 
 @pytest.mark.parametrize(
-    "arguments", [(0, 2, 1), (2, -1, 1), (2.5, 2, 1), (2, 2, -1), (2, 2, 2**32), (2, 2, True)]
+    "arguments",
+    [(0, 2, 1), (2, -1, 1), (2.5, 2, 1), (2, 2, -1), (2, 2, 2**32), (2, 2, True)],
 )
 def test_invalid_layout_arguments_are_rejected(arguments: tuple[int, int, int]) -> None:
     """Reject invalid dimensions and seeds before any field can use the layout.
@@ -76,11 +81,17 @@ def test_invalid_layout_arguments_are_rejected(arguments: tuple[int, int, int]) 
 def test_circle_area_boundaries_and_partition_conservation() -> None:
     """A disc crossing four sample corners loses no area and is counted only once."""
     radius = 0.4
-    assert circle_rectangle_area(0, 0, radius, (-1, -1, 1, 1)) == pytest.approx(pi * radius**2)
-    assert circle_rectangle_area(0, 0, radius, (0, 0, 1, 1)) == pytest.approx(pi * radius**2 / 4)
+    assert circle_rectangle_area(0, 0, radius, (-1, -1, 1, 1)) == pytest.approx(
+        pi * radius**2
+    )
+    assert circle_rectangle_area(0, 0, radius, (0, 0, 1, 1)) == pytest.approx(
+        pi * radius**2 / 4
+    )
     assert circle_rectangle_area(0, 0, radius, (radius, 0, 1, 1)) == 0
     assert circle_rectangle_area(0, 0, 0, (-1, -1, 1, 1)) == 0
-    assert circle_rectangle_area(0, 0, radius, (-0.1, -0.1, 0.1, 0.1)) == pytest.approx(0.04)
+    assert circle_rectangle_area(0, 0, radius, (-0.1, -0.1, 0.1, 0.1)) == pytest.approx(
+        0.04
+    )
     pieces = [
         circle_rectangle_area(0.13, -0.07, radius, bounds)
         for bounds in ((-1, -1, 0, 0), (0, -1, 1, 0), (-1, 0, 0, 1), (0, 0, 1, 1))
@@ -99,9 +110,9 @@ def test_partial_circle_area_matches_independent_numerical_integration() -> None
         x = left + (index + 0.5) * step
         height = sqrt(radius**2 - x**2)
         numerical += max(0, min(bottom, height) - max(top, -height)) * step
-    assert circle_rectangle_area(0, 0, radius, (left, top, right, bottom)) == pytest.approx(
-        numerical, abs=1e-8
-    )
+    assert circle_rectangle_area(
+        0, 0, radius, (left, top, right, bottom)
+    ) == pytest.approx(numerical, abs=1e-8)
 
 
 @pytest.mark.parametrize("span", [1, 2, 4])
@@ -116,9 +127,16 @@ def test_sample_partition_preserves_all_pigment_area(span: int) -> None:
     area = 0.0
     for top in range(0, field.rows, span):
         for left in range(0, field.columns, span):
-            bounds = (left, top, min(left + span, field.columns), min(top + span, field.rows))
+            bounds = (
+                left,
+                top,
+                min(left + span, field.columns),
+                min(top + span, field.rows),
+            )
             area += sum(sample_pigment_areas(field, 11, bounds).values())
-    assert area == pytest.approx(sum(pi * organ.radius_ratio**2 for organ in field.geometry))
+    assert area == pytest.approx(
+        sum(pi * organ.radius_ratio**2 for organ in field.geometry)
+    )
 
 
 @pytest.mark.parametrize(
